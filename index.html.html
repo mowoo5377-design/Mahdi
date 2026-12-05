@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام الجرد والمبيعات</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f1f3f5;color:#26374b}
+header{background:#17283d;color:#e4c58b;padding:20px;font-size:22px;font-weight:bold}
+.container{display:flex;min-height:calc(100vh - 65px)}aside{width:245px;background:#1e3047;padding:16px;color:white;flex-shrink:0}
+aside h3{color:#e4c58b}nav button{display:block;width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;background:#30445e;color:white;text-align:right;cursor:pointer;font:inherit}
+nav button.active,nav button:hover{background:#a98247}main{flex:1;padding:22px;min-width:0}.section{display:none}.section.active{display:block}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 3px 15px #0000000b}h2{color:#253c55}
+input,select{width:100%;padding:11px;border:1px solid #d9dee4;border-radius:7px;margin:6px 0;font:inherit;background:white}
+label{font-size:13px;font-weight:bold}.btn{background:#a98247;color:white;padding:10px 15px;border:0;border-radius:7px;cursor:pointer;margin:4px;font:inherit}
+.btn:hover{background:#806334}.danger{background:#a94444}.secondary{background:#30445e}.green{background:#327653}
+table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:center;font-size:13px}th{background:#203249;color:white}.table-wrap{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:white;padding:16px;border-radius:10px;border-right:4px solid #b18a51}.stat strong{display:block;font-size:23px;margin-top:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.small{font-size:12px;color:#777}.inline{display:flex;gap:8px;align-items:center}.inline>*{flex:1}
+@media(max-width:850px){.container{display:block}aside{width:100%}.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}.form-grid{grid-template-columns:1fr}}
+
+/* Responsive layout: phone, tablet and desktop */
+html{width:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{width:100%;min-width:320px;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;line-height:1.4;padding:clamp(12px,2.5vw,20px);font-size:clamp(17px,2.2vw,22px)}
+.container{width:100%;align-items:stretch}
+aside{position:sticky;top:68px;align-self:flex-start;max-height:calc(100vh - 68px);overflow-y:auto}
+main{width:100%;min-width:0;overflow:hidden}
+.section, .card{min-width:0;max-width:100%}
+.card{padding:clamp(12px,2vw,20px)}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid>div{min-width:0}
+input,select,textarea{max-width:100%;min-width:0}
+.btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:8px}
+.table-wrap table{width:100%;min-width:650px}
+.table-wrap input{min-width:75px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1050px){
+ .container{display:flex}
+ aside{width:205px;padding:12px}
+ main{padding:16px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+ .container{display:flex;flex-direction:column}
+ aside{position:relative;top:auto;width:100%;max-height:none;overflow:visible;padding:10px 12px}
+ aside h3{margin:3px 0 9px;font-size:15px}
+ nav#menu{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ nav button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;max-width:85vw;margin:0;padding:10px 13px;text-align:center;white-space:nowrap;font-size:14px}
+ main{padding:10px;width:100%}
+ .card{margin-bottom:11px;border-radius:10px}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stats{gap:8px}
+ .stat{padding:12px;font-size:13px}
+ .stat strong{font-size:clamp(18px,5vw,23px);overflow-wrap:anywhere}
+ h2{font-size:19px}
+ .inline{flex-wrap:wrap}
+}
+@media (max-width:430px){
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ header{font-size:17px}
+ .btn{padding:9px 11px;font-size:14px}
+ th,td{padding:8px;font-size:12px}
+}
+@media (min-width:1400px){
+ aside{width:270px}
+ main{padding:28px 34px}
+ .card{padding:24px}
+}
+:focus-visible{outline:3px solid #d6a65e;outline-offset:2px}
+</style></head><body>
+<header>✦ نظام الجرد والمبيعات</header><div class="container"><aside><h3>القائمة الرئيسية</h3><nav id="menu">
+<button class="active" onclick="showPage('home',this)">⌂ الرئيسية</button>
+<button onclick="showPage('add',this)">＋ إضافة مادة</button>
+<button onclick="showPage('sale',this)">💰 نقطة البيع</button>
+<button onclick="showPage('shortages',this)">⚠ النواقص</button>
+<button onclick="showPage('peugeot',this)">🚘 البيجو</button><button onclick="showPage('saipa',this)">🚘 السايبا</button><button onclick="showPage('samand',this)">🚘 السمند</button>
+<button onclick="showPage('monthly',this)">▦ الجرد الشهري - إيران</button><button onclick="showPage('weekly',this)">▦ الجرد الأسبوعي - بغداد</button><button onclick="showPage('daily',this)">▦ الجرد اليومي</button><button onclick="showPage('departments',this)">⚙ إدارة الأقسام</button>
+</nav></aside><main>
+<section id="home" class="section active"><div class="card"><h2>لوحة النظام</h2><p>إدارة المخزون والنواقص والمبيعات من مكان واحد.</p></div><div class="stats">
+<div class="stat">عدد المواد<strong id="total">0</strong></div><div class="stat">إجمالي الكمية<strong id="quantity">0</strong></div><div class="stat">مواد النواقص<strong id="shortCount">0</strong></div><div class="stat">مبيعات اليوم<strong id="todaySales">0</strong></div></div>
+<div class="card"><h2>آخر المواد</h2><div id="recent"></div></div></section>
+<section id="add" class="section"><div class="card"><h2>إضافة مادة</h2><div class="form-grid">
+<div><label>اسم المادة</label><input id="name" placeholder="اسم المادة"></div><div><label>الكمية</label><input id="count" type="number" min="0" placeholder="الكمية"></div>
+<div><label>سعر البيع للوحدة</label><input id="price" type="number" min="0" step="0.01" placeholder="سعر البيع"></div><div><label>كلفة شراء الوحدة</label><input id="cost" type="number" min="0" step="0.01" value="0" placeholder="الكلفة"></div><div><label>النوع</label><input id="type" placeholder="أصلي / تجاري"></div>
+<div><label>اللون</label><input id="color" placeholder="اللون"></div><div><label>القسم</label><select id="department"></select></div>
+<div><label>القسم الفرعي</label><select id="subDepartment"><option value="">بدون</option></select></div>
+<div><label>تسجيل نقص تلقائي؟</label><select id="shortage"><option value="no">لا</option><option value="yes">نعم</option></select></div>
+<div><label>حد النقص (إذا وصلت الكمية لهذا الرقم أو أقل)</label><input id="threshold" type="number" min="0" value="2"></div>
+</div><button class="btn" onclick="addMaterial()">حفظ المادة</button><p class="small">المادة المحفوظة تظهر مباشرة بنقطة البيع. إذا تكرر اسمها بنفس القسم والفرعي، نضيف الكمية للموجود.</p></div></section>
+<section id="sale" class="section"><div class="card"><h2>نقطة البيع</h2><input id="saleSearch" placeholder="ابحث باسم المادة أو رقمها..." oninput="renderSaleProducts()"><div id="saleProducts"></div></div>
+<div class="card"><h2>السلة / إتمام البيع</h2><div id="cart"></div><div class="form-grid"><div><label>خصم على الفاتورة (مبلغ)</label><input id="billDiscount" type="number" min="0" value="0" oninput="renderCart()"></div><div><label>ملاحظة (اختياري)</label><input id="saleNote" placeholder="ملاحظة البيع"></div></div><button class="btn green" onclick="completeSale()">تأكيد البيع وخصم الكميات</button></div>
+<div class="card"><h2>حساب اليوم</h2><div class="stats"><div class="stat">إجمالي البيع<strong id="grossToday">0</strong></div><div class="stat">الخصومات<strong id="discountToday">0</strong></div><div class="stat">الصافي<strong id="netToday">0</strong></div><div class="stat">الكلفة التقديرية<strong id="costToday">0</strong></div></div><p id="profitToday"></p><div id="salesLog"></div>
+<hr><h2>جرد البيع اليومي حسب المادة</h2><div id="soldItemsToday"></div>
+<hr><h2>ملخص آخر 30 يوم</h2><div id="monthLedger"></div>
+<hr><h2>تسجيل صرفية</h2>
+<div class="form-grid"><div><label>المبلغ</label><input id="expenseAmount" type="number" min="0" step="0.01"></div>
+<div><label>تفاصيل الصرف</label><input id="expenseNote" placeholder="نقل / أجور / مشتريات"></div></div>
+<button class="btn" onclick="addExpense()">حفظ الصرفية</button><div id="expenseTodayList"></div>
+</div></section>
+<section id="shortages" class="section"><div class="card"><h2>قائمة النواقص</h2><p class="small">حدد حد النقص لكل مادة، ويظهر النقص تلقائياً عندما تصبح الكمية عند الحد أو أقل. تحويل النقص إلى يومي/أسبوعي/شهري لا يغيّر قسم المادة الأصلي.</p><button class="btn secondary" onclick="enableShortageNotifications()">تفعيل إشعارات النواقص</button>
+<p id="notificationStatus" class="small"></p><div id="shortageArea"></div></div></section>
+<section id="peugeot" class="section"><div class="card"><h2>البيجو</h2><div id="peugeotArea"></div></div></section><section id="saipa" class="section"><div class="card"><h2>السايبا</h2><div id="saipaArea"></div></div></section><section id="samand" class="section"><div class="card"><h2>السمند</h2><div id="samandArea"></div></div></section>
+<section id="monthly" class="section"><div class="card"><h2>الجرد الشهري - إيران</h2><div id="monthlyArea"></div></div></section><section id="weekly" class="section"><div class="card"><h2>الجرد الأسبوعي - بغداد</h2><div id="weeklyArea"></div></div></section><section id="daily" class="section"><div class="card"><h2>الجرد اليومي</h2><div id="dailyArea"></div></div></section>
+<section id="departments" class="section"><div class="card"><h2>إدارة الأقسام</h2><label>قسم رئيسي جديد</label><input id="newDepartment" placeholder="اسم القسم"><button class="btn" onclick="addDepartment()">إضافة</button><div id="departmentList"></div><hr><label>القسم الرئيسي</label><select id="parentDepartment"></select><label>قسم فرعي جديد</label><input id="newSub" placeholder="اسم الفرعي"><button class="btn" onclick="addSub()">إضافة فرعي</button><div id="subList"></div></div></section>
+</main></div>
+<script>
+const defaults=[{id:'peugeot',name:'البيجو',subs:[]},{id:'saipa',name:'السايبا',subs:['الحدادية','البدي','التجفيت']},{id:'samand',name:'السمند',subs:[]},{id:'monthly',name:'الجرد الشهري - إيران',subs:[]},{id:'weekly',name:'الجرد الأسبوعي - بغداد',subs:[]},{id:'daily',name:'الجرد اليومي',subs:[]}];
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+let departments=load('inventoryDepartments',defaults),materials=load('inventoryMaterials',[]),counter=load('inventoryCounter',1),sales=load('inventorySales',[]),cart=[];
+materials=materials.map(m=>({...m,threshold:Number(m.threshold??2),shortageRoutes:m.shortageRoutes||[]}));
+function save(){localStorage.setItem('inventoryDepartments',JSON.stringify(departments));localStorage.setItem('inventoryMaterials',JSON.stringify(materials));localStorage.setItem('inventoryCounter',JSON.stringify(counter));localStorage.setItem('inventorySales',JSON.stringify(sales));localStorage.setItem('inventoryExpenses',JSON.stringify(expenses));renderAll()}
+function money(v){return Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});}
+function dayKey(date=new Date()){let d=new Date(date);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(id,b){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');renderAll()}
+function populate(){let opts=departments.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');department.innerHTML=opts;parentDepartment.innerHTML=opts;updateSubs()}
+function updateSubs(){let d=departments.find(x=>x.id===department.value);subDepartment.innerHTML='<option value="">بدون</option>'+(d?.subs||[]).map(s=>`<option>${esc(s)}</option>`).join('')}
+department.addEventListener('change',updateSubs);
+function addMaterial(){let name=$('name').value.trim(),count=Number($('count').value),price=Number($('price').value),cost=Number($('cost').value||0),dep=department.value,sub=subDepartment.value;
+if(!name||$('count').value===''||count<0||$('price').value===''||price<0||cost<0)return alert('أدخل الاسم والكمية والسعر بصورة صحيحة');
+let m=materials.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.department===dep&&x.sub===sub);
+if(m){if(!confirm('المادة موجودة. تضيف الكمية للموجود؟'))return;m.count+=count;m.price=price;m.cost=cost;m.type=$('type').value.trim();m.color=$('color').value.trim();m.threshold=Number($('threshold').value)||0}
+else materials.push({id:counter++,name,count,price,cost,type:$('type').value.trim(),color:$('color').value.trim(),department:dep,sub,threshold:Number($('threshold').value)||0,shortageRoutes:[]});
+['name','count','price','cost','type','color'].forEach(x=>$(x).value='');save();alert('انحفظت المادة وظهرت بنقطة البيع')}
+function $(id){return document.getElementById(id)}
+function isShort(m){return m.count<=Number(m.threshold||0)}
+function matTable(list,area,mode='normal'){let h='<div class="table-wrap"><table><thead><tr><th>رقم</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الفرعي</th><th>النقص</th><th>إجراء</th></tr></thead><tbody>';
+list.forEach(m=>{h+=`<tr><td>${m.id}</td><td>${esc(m.name)}</td><td>${m.count}</td><td>${money(m.price)}</td><td>${esc(m.sub||'-')}</td><td>${isShort(m)?'نقص':'متوفر'}</td><td>${mode==='short'?`<button class="btn" onclick="routeShort(${m.id})">تحويل إلى</button><button class="btn secondary" onclick="setThreshold(${m.id})">حد النقص</button><button class="btn danger" onclick="removeShort(${m.id})">إزالة من النواقص</button>`:`<button class="btn" onclick="editMaterial(${m.id})">تعديل</button><button class="btn danger" onclick="deleteMaterial(${m.id})">حذف المادة</button>`}</td></tr>`});h+='</tbody></table></div>';$(area).innerHTML=h}
+function routeShort(id){let m=materials.find(x=>x.id===id);if(!m)return;let choice=prompt('حوّل النقص إلى:\\n1 يومي\\n2 أسبوعي\\n3 شهري\\nاكتب 1 أو 2 أو 3');let map={'1':'daily','2':'weekly','3':'monthly'};if(!map[choice])return; if(!m.shortageRoutes.includes(map[choice]))m.shortageRoutes.push(map[choice]);save();alert('تم تسجيل النقص بالقسم المختار')}
+function setThreshold(id){let m=materials.find(x=>x.id===id),v=prompt('حدد حد النقص: تظهر المادة عند هذا العدد أو أقل',m.threshold??2);if(v===null||v.trim()===''||!Number.isFinite(+v)||+v<0)return alert('الحد غير صحيح');m.threshold=+v;save()}
+function removeShort(id){let m=materials.find(x=>x.id===id);if(!m)return;if(!confirm('إزالة تسجيل النقص فقط؟ المادة وكمّيتها تبقى بالمخزون.'))return;m.shortageRoutes=[];m.threshold=-1;save()}
+function editMaterial(id){let m=materials.find(x=>x.id===id);if(!m)return;let n=prompt('الكمية',m.count);if(n===null)return;let p=prompt('سعر الوحدة',m.price);if(p===null)return;if(n.trim()===''||!Number.isFinite(+n)||+n<0||p.trim()===''||!Number.isFinite(+p)||+p<0)return alert('القيم غير صحيحة');m.count=+n;m.price=+p;save()}
+function deleteMaterial(id){if(confirm('حذف المادة نهائياً من المخزون؟')){materials=materials.filter(m=>m.id!==id);save()}}
+function addDepartment(){let n=$('newDepartment').value.trim();if(!n)return alert('اكتب الاسم');departments.push({id:'custom_'+Date.now(),name:n,subs:[]});$('newDepartment').value='';save()}
+function addSub(){let d=departments.find(x=>x.id===parentDepartment.value),n=$('newSub').value.trim();if(!d||!n)return alert('اكتب القسم والفرعي');if(d.subs.includes(n))return alert('موجود');d.subs.push(n);$('newSub').value='';save()}
+function renderSaleProducts(){let q=$('saleSearch').value.toLowerCase();let list=materials.filter(m=>(m.name+' '+m.id+' '+m.type).toLowerCase().includes(q));$('saleProducts').innerHTML='<div class="table-wrap"><table><tr><th>المادة</th><th>المتوفر</th><th>السعر</th><th>العدد</th><th>إضافة</th></tr>'+list.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.count}</td><td>${money(m.price)}</td><td><input id="qty_${m.id}" type="number" min="1" max="${m.count}" value="1"></td><td><button class="btn" onclick="addCart(${m.id})">إضافة للسلة</button></td></tr>`).join('')+'</table></div>'}
+function addCart(id){let m=materials.find(x=>x.id===id),qty=+$('qty_'+id).value;if(!m||qty<=0||qty>m.count)return alert('الكمية غير متوفرة');let c=cart.find(x=>x.id===id);if(c){if(c.qty+qty>m.count)return alert('تجاوزت المخزون');c.qty+=qty}else cart.push({id,qty,discount:0});renderCart()}
+function renderCart(){let total=0;$('cart').innerHTML=cart.length?'<div class="table-wrap"><table><tr><th>المادة</th><th>العدد</th><th>سعر الوحدة</th><th>خصم المادة (مبلغ)</th><th>الإجمالي</th><th></th></tr>'+cart.map(c=>{let m=materials.find(x=>x.id===c.id),gross=m.price*c.qty,net=Math.max(0,gross-(+c.discount||0));total+=net;return `<tr><td>${esc(m.name)}</td><td><input type="number" min="1" max="${m.count}" value="${c.qty}" onchange="changeCart(${c.id},'qty',this.value)"></td><td>${money(m.price)}</td><td><input type="number" min="0" value="${c.discount||0}" onchange="changeCart(${c.id},'discount',this.value)"></td><td>${money(net)}</td><td><button class="btn danger" onclick="cart=cart.filter(x=>x.id!==${c.id});renderCart()">إزالة</button></td></tr>`}).join('')+'</table></div>':'السلة فارغة';let bill=Math.max(0,+$('billDiscount').value||0);$('cart').dataset.total=Math.max(0,total-bill)}
+function changeCart(id,key,val){let c=cart.find(x=>x.id===id),m=materials.find(x=>x.id===id);if(!c)return;if(!Number.isFinite(+val)||+val<0)return renderCart();if(key==='qty'){if(+val<1||+val>m.count)return alert('الكمية غير صحيحة');c.qty=+val}else c.discount=+val;renderCart()}
+function completeSale(){if(!cart.length)return alert('السلة فارغة');let gross=0,discount=0,cost=0;for(let c of cart){let m=materials.find(x=>x.id===c.id);if(!m||c.qty>m.count)return alert('راجع الكميات المتوفرة');gross+=m.price*c.qty;discount+=+c.discount||0;cost+=(+m.cost||0)*c.qty}
+let bill=Math.min(gross-discount,Math.max(0,+$('billDiscount').value||0)),net=Math.max(0,gross-discount-bill);cart.forEach(c=>{let m=materials.find(x=>x.id===c.id);m.count-=c.qty});sales.push({date:new Date().toISOString(),gross,discount:discount+bill,net,cost,note:$('saleNote').value,items:cart.map(c=>{let m=materials.find(x=>x.id===c.id);return {...c,name:m?.name||'مادة',unitPrice:m?.price||0,unitCost:m?.cost||0}})});cart=[];$('billDiscount').value=0;$('saleNote').value='';save();renderCart();alert('تم البيع وخصم الكمية من المخزون')}
+function todaySales(){let day=new Date().toLocaleDateString('en-CA');return sales.filter(s=>new Date(s.date).toLocaleDateString('en-CA')===day)}
+
+function enableShortageNotifications(){
+ if(!('Notification' in window)){alert('المتصفح لا يدعم الإشعارات');return}
+ Notification.requestPermission().then(p=>{
+  $('notificationStatus').textContent=p==='granted'?'الإشعارات مفعلة':'لم يتم السماح بالإشعارات';
+  checkShortageNotifications();
+ });
+}
+function checkShortageNotifications(){
+ let low=materials.filter(m=>m.threshold>=0&&m.count<=m.threshold);
+ if($('notificationStatus'))$('notificationStatus').textContent=low.length?'مواد ناقصة حالياً: '+low.map(m=>m.name+' ('+m.count+')').join('، '):'ماكو مواد وصلت حد النقص';
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ let notified=load('inventoryNotifiedShortages',[]);
+ low.forEach(m=>{let key=String(m.id)+':'+m.count;if(!notified.includes(key)){new Notification('تنبيه نقص بالمخزون',{body:m.name+' — المتبقي '+m.count});notified.push(key);}});
+ localStorage.setItem('inventoryNotifiedShortages',JSON.stringify(notified));
+}
+function addExpense(){
+ let amount=Number($('expenseAmount').value),note=$('expenseNote').value.trim();
+ if(!$('expenseAmount').value||!Number.isFinite(amount)||amount<=0)return alert('اكتب مبلغ صرف صحيح');
+ expenses.push({id:Date.now(),date:new Date().toISOString(),amount,note});
+ $('expenseAmount').value='';$('expenseNote').value='';save();alert('انحفظت الصرفية بتاريخ اليوم');
+}
+function deleteExpense(id){if(!confirm('حذف الصرفية؟'))return;expenses=expenses.filter(e=>e.id!==id);save();}
+function renderSalesReports(){
+ let today=dayKey(),records=sales.filter(s=>dayKey(s.date)===today),sold={};
+ records.forEach(s=>(s.items||[]).forEach(i=>{let key=i.id??i.name;if(!sold[key])sold[key]={name:i.name||materials.find(m=>m.id===i.id)?.name||'مادة',qty:0};sold[key].qty+=Number(i.qty||0);}));
+ $('soldItemsToday').innerHTML=Object.keys(sold).length?'<div class="table-wrap"><table><tr><th>المادة</th><th>عدد المباع اليوم</th></tr>'+Object.values(sold).map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td></tr>`).join('')+'</table></div>':'ماكو مبيعات مواد اليوم';
+ let days=[];for(let n=29;n>=0;n--){let d=new Date();d.setDate(d.getDate()-n);days.push(dayKey(d));}
+ $('monthLedger').innerHTML='<div class="table-wrap"><table><tr><th>التاريخ</th><th>مجموع البيع</th><th>الخصم</th><th>الصافي</th><th>كلفة المواد</th><th>الصرفيات</th><th>الربح الصافي</th></tr>'+days.map(day=>{
+ let ss=sales.filter(s=>dayKey(s.date)===day),ee=expenses.filter(e=>dayKey(e.date)===day),sum=k=>ss.reduce((a,s)=>a+Number(s[k]||0),0),exp=ee.reduce((a,e)=>a+Number(e.amount||0),0);
+ return `<tr><td>${day}</td><td>${money(sum('gross'))}</td><td>${money(sum('discount'))}</td><td>${money(sum('net'))}</td><td>${money(sum('cost'))}</td><td>${money(exp)}</td><td>${money(sum('net')-sum('cost')-exp)}</td></tr>`;
+ }).join('')+'</table></div>';
+ let ee=expenses.filter(e=>dayKey(e.date)===today);
+ $('expenseTodayList').innerHTML=ee.length?'<h3>صرفيات اليوم</h3>'+ee.map(e=>`<p>${esc(e.note||'صرف')} — ${money(e.amount)} <button class="btn danger" onclick="deleteExpense(${e.id})">حذف</button></p>`).join(''):'لا توجد صرفيات مسجلة اليوم';
+}
+
+function renderAll(){populate();['peugeot','saipa','samand'].forEach(id=>matTable(materials.filter(m=>m.department===id),id+'Area'));matTable(materials.filter(m=>m.department==='daily'||m.shortageRoutes.includes('daily')), 'dailyArea');matTable(materials.filter(m=>m.department==='weekly'||m.shortageRoutes.includes('weekly')),'weeklyArea');matTable(materials.filter(m=>m.department==='monthly'||m.shortageRoutes.includes('monthly')),'monthlyArea');matTable(materials.filter(m=>m.count<=m.threshold&&m.threshold>=0||m.shortageRoutes.length),'shortageArea','short');
+$('total').textContent=materials.length;$('quantity').textContent=materials.reduce((a,m)=>a+m.count,0);$('shortCount').textContent=materials.filter(m=>m.threshold>=0&&isShort(m)||m.shortageRoutes.length).length;
+$('recent').innerHTML=materials.slice(-5).reverse().map(m=>`<p>${esc(m.name)} — ${m.count}</p>`).join('');$('departmentList').innerHTML=departments.map(d=>`<p>${esc(d.name)}</p>`).join('');$('subList').innerHTML=departments.map(d=>`<p><b>${esc(d.name)}:</b> ${d.subs.map(esc).join('، ')}</p>`).join('');
+let ss=todaySales(),sum=k=>ss.reduce((a,s)=>a+s[k],0);$('todaySales').textContent=money(sum('net'));$('grossToday').textContent=money(sum('gross'));$('discountToday').textContent=money(sum('discount'));$('netToday').textContent=money(sum('net'));$('costToday').textContent=money(sum('cost'));$('profitToday').textContent='الصافي بعد كلفة المواد المسجلة: '+money(sum('net')-sum('cost')-expenses.filter(e=>dayKey(e.date)===dayKey()).reduce((a,e)=>a+e.amount,0))+' (أدخل كلفة الشراء لكل مادة حتى يكون الربح دقيقاً).';$('salesLog').innerHTML=ss.length?'<h3>فواتير اليوم</h3>'+ss.map(s=>`<p>بيع ${s.net.toFixed(2)} | خصم ${s.discount.toFixed(2)} | ${esc(s.note)}</p>`).join(''):'لا توجد مبيعات اليوم';renderSaleProducts();renderCart()}
+renderAll();
+</script></body></html>
